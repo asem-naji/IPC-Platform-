@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Education check-in | Al-Sobh Hospital</title><meta name="robots" content="noindex, nofollow">
+<style>
+:root{--sun:#F2C300;--ink:#2E3E47;--paper:#F3F8F8;--line:#CADCDD;--muted:#4F6670;--primary:#245E68;--go:#1E7B4F;--go-bg:#E5F3EC;--stop:#B42318;--stop-bg:#FBEAE8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:1.4rem;margin:6px 0 2px}.lead2{color:var(--muted);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.card h2{font-size:1.05rem;margin:0 0 6px;color:var(--primary)}
+label{display:block;font-weight:700;margin:12px 0 4px}label small{font-weight:400;color:var(--muted)}
+input,select{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1 1 220px}
+.hint{color:var(--muted);font-size:.86rem;margin:4px 0 0}
+.warn{background:#FFF6DB;border:1px solid #E9C877;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:10px}
+.bad{border-color:var(--stop)!important}
+.err{background:var(--stop-bg);color:var(--stop);border-radius:10px;padding:10px 12px;margin:12px 0;font-weight:600}
+.btn{display:block;width:100%;background:var(--primary);color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.btn[disabled]{opacity:.6}
+.ok{background:var(--go-bg);border:1px solid #A9D5BD;border-radius:14px;padding:18px;text-align:center}
+.ok b{font-size:1.4rem;color:var(--go);display:block;margin-bottom:6px}
+.req{color:var(--stop)}
+.hero{background:linear-gradient(135deg,#245E68,#2E7D8A);color:#fff;border-radius:16px;padding:18px 18px 16px;margin:4px 0 14px}
+.hero h1{color:#fff;margin:0;font-size:1.5rem}
+.herotop{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:10px;text-align:center}
+.hero p{text-align:center}.hero .promise{justify-content:center}.hero p{margin:0;opacity:.95}
+.promise{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.promise span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:.86rem;font-weight:600}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:10px}
+.qz{border:0;margin:14px 0 0;padding:0}.qz legend{font-weight:700;margin-bottom:6px;padding:0}
+.qo{display:flex;gap:10px;align-items:flex-start;font-weight:400;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;background:#fff}
+.qo input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto}.qo:has(input:checked){border-color:var(--primary);background:#EEF6F6}
+.linkb{background:none;border:0;color:var(--primary);text-decoration:underline;font:inherit;padding:8px 0 0;cursor:pointer;display:block;margin:6px auto 0}
+.hero .promise{justify-content:center}
+header.lg{background:#fff;border-bottom:4px solid #F2C300;text-align:center;padding:10px 16px}header.lg img{height:64px;max-width:92%;object-fit:contain}
+</style></head><body>
+<header class="lg"><img src="logo.png" alt="Al-Sobh Hospital and Infection Prevention and Control Department"></header>
+<main id="app"></main>
+<footer>Infection Prevention and Control education, Al-Sobh Hospital.<br>&copy; <span id="yy"></span> Dr. Asem Naji. All rights reserved.</footer>
+<script src="config.js"></script>
+<script>
+const P=new URLSearchParams(location.search),SID=String(P.get("s")||"").slice(0,40),CODE=String(P.get("k")||"").toUpperCase().slice(0,8);
+const DEPTS=["General Ward (3rd Floor)","ICU","Pediatric ICU","CCU","ER","Male Psychiatry","Female Psychiatry","General OPD","Psychiatry OPD","Day Care Unit","Operating Rooms","Laboratory","Radiology","Pharmacy","CSSD","Housekeeping","Dietary and kitchen","Administration","Other"];
+const JOBS=["Nurse","Doctor","Allied health","Housekeeping","Student or trainee","Administration","Other"];
+const AR="٠١٢٣٤٥٦٧٨٩",en=v=>String(v).replace(/[٠-٩]/g,d=>AR.indexOf(d));
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const DEV=(()=>{let d=store.get("ipcDev","");if(!/^[a-z0-9]{12}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");store.set("ipcDev",d);}return d;})();
+let me=store.get("ipcLearner",null),edit=!me,F=me?{...me}:{empId:"",name:"",dept:"",job:""},sess=null,db=null,err="",bad=[],busy=false,stage="load",ans=[],result=null;
+const done=()=>store.get("ipcLearnDone",[]);
+function head(){return sess?`<div class="hero"><div class="herotop"><h1>${esc(sess.topic)}</h1></div>${sess.title?`<p>${esc(sess.title)}</p>`:""}
+  <div class="promise"><span>${esc(sess.type)}</span><span>${esc(sess.place||sess.dept)}</span><span>${esc(sess.educator)}</span></div></div>`:"";}
+function render(){const a=$("#app");
+  if(stage==="load"){a.innerHTML=`<div class="card">Loading the session…</div>`;return;}
+  if(stage==="stop"){a.innerHTML=`${head()}<div class="card" role="alert">${err}</div>`;return;}
+  if(stage==="quiz"){const q=sess.quiz;a.innerHTML=`${head()}<div class="ok" style="margin-bottom:14px"><b>&#10003; You are checked in</b>${esc(me.name)}, thank you for attending.</div>
+    <div class="card"><h2>Quick quiz: ${q.length} questions</h2><p class="hint" style="margin-top:0">Your attendance is already recorded, whatever your score.</p>
+    ${q.map((x,i)=>`<fieldset class="qz"><legend>${i+1}. ${esc(x.q)}</legend>${x.o.map((o,j)=>`<label class="qo${bad.includes(i)?" bad":""}"><input type="radio" name="q${i}" value="${j}" ${ans[i]===j?"checked":""}> <span>${esc(o)}</span></label>`).join("")}</fieldset>`).join("")}
+    ${err?`<div class="err" role="alert">${err}</div>`:""}<button class="btn" id="qsend" ${busy?"disabled":""}>${busy?"Saving…":"Submit answers"}</button>
+    <button class="linkb" id="qskip">Skip the quiz</button></div>`;
+    a.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{ans[+r.name.slice(1)]=+r.value;bad=bad.filter(i=>i!==+r.name.slice(1));});
+    $("#qsend").onclick=sendQuiz;$("#qskip").onclick=()=>{stage="done";render();};return;}
+  if(stage==="done"){const q=sess.quiz||[];a.innerHTML=`${head()}<div class="ok"><b>&#10003; You are checked in</b>${esc(me.name)}, employee ${esc(me.empId)}.<br>Thank you for attending.</div>
+    ${result?`<div class="card" style="margin-top:14px"><h2>Your score: ${result.score} of ${result.total}</h2>${q.map((x,i)=>`<p style="margin:10px 0 0"><b>${i+1}. ${esc(x.q)}</b><br>
+      <span style="color:var(--go)">&#10003; ${esc(x.o[x.a])}</span>${result.answers[i]!==x.a?`<br><span style="color:var(--stop)">Your answer: ${esc(x.o[result.answers[i]]??"none")}</span>`:""}</p>`).join("")}</div>`:""}`;return;}
+  /* check-in form */
+  a.innerHTML=`${head()}${me&&!edit?`<div class="card"><h2>Check in as</h2><p style="margin:0;font-size:1.15rem"><b>${esc(me.name)}</b></p><p class="hint" style="margin:2px 0 0">Employee ${esc(me.empId)}. ${esc(me.dept)}, ${esc(me.job)}.</p>
+      <button class="linkb" id="chg">Not you? Change</button></div>`
+    :`<div class="card"><h2>Your details</h2><p class="hint" style="margin-top:0">Saved on this phone, so next time you check in with one tap.</p>
+      <div class="row"><div><label for="le">Employee number <span class="req">*</span></label><input id="le" data-k="empId" inputmode="numeric" maxlength="8" value="${esc(F.empId)}" class="${bad.includes("empId")?"bad":""}"></div>
+      <div><label for="ln">Full name <span class="req">*</span></label><input id="ln" data-k="name" maxlength="80" autocomplete="name" value="${esc(F.name)}" class="${bad.includes("name")?"bad":""}"></div></div>
+      <div class="row"><div><label for="ld">Department <span class="req">*</span></label><select id="ld" data-k="dept" class="${bad.includes("dept")?"bad":""}"><option value="">Choose…</option>${DEPTS.map(x=>`<option ${F.dept===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div><label for="lj">Job <span class="req">*</span></label><select id="lj" data-k="job" class="${bad.includes("job")?"bad":""}"><option value="">Choose…</option>${JOBS.map(x=>`<option ${F.job===x?"selected":""}>${x}</option>`).join("")}</select></div></div></div>`}
+    ${err?`<div class="err" role="alert">${err}</div>`:""}<button class="btn" id="go" ${busy?"disabled":""}>${busy?"Checking in…":"Check in"}</button>`;
+  a.querySelectorAll("[data-k]").forEach(el=>el.oninput=el.onchange=()=>{let v=el.value;if(el.dataset.k==="empId"){v=en(v).replace(/\D/g,"");if(v!==el.value)el.value=v;}F[el.dataset.k]=v;});
+  const c=$("#chg");if(c)c.onclick=()=>{edit=true;F={...me};render();};$("#go").onclick=checkIn;}
+function check(){bad=[];const t=k=>String(F[k]||"").trim();
+  if(!/^\d{8}$/.test(t("empId")))bad.push("empId");if(t("name").length<3)bad.push("name");if(!DEPTS.includes(F.dept))bad.push("dept");if(!JOBS.includes(F.job))bad.push("job");
+  const n={empId:"your 8-digit employee number",name:"your full name",dept:"your department",job:"your job"};return bad.length?`Please complete: ${bad.map(k=>n[k]).join(", ")}.`:"";}
+async function checkIn(){if(busy)return;err=check();if(err){render();return;}
+  if(Date.now()>sess.closesAtMs||sess.state!=="Open"){stage="stop";err="Check-in for this session has closed. Ask the educator to add you by hand.";render();return;}
+  busy=true;render();const p={empId:F.empId.trim(),name:F.name.trim().replace(/\s+/g," "),dept:F.dept,job:F.job};store.set("ipcLearner",p);
+  try{const id=`${SID}_${p.empId}`;
+    await Promise.race([db.collection("eduatt").doc(id).set({id,sid:SID,...p,source:"scan",code:CODE,device:DEV,owner:sess.ownerUid,at:new Date().toISOString(),ts:firebase.firestore.FieldValue.serverTimestamp()}),
+      new Promise((_,rj)=>setTimeout(()=>rj(new Error("timeout")),20000))]);
+    me=p;edit=false;store.set("ipcLearner",me);store.set("ipcLearnDone",[...done().slice(-50),SID]);busy=false;err="";stage=(sess.quiz||[]).length?"quiz":"done";render();scrollTo(0,0);
+  }catch(e){busy=false;err=e&&e.code==="permission-denied"?"Not checked in. The QR code changes every 30 seconds: scan the code on the screen again. If you already checked in to this session, there is nothing more to do."
+    :"Could not check in. Check the internet connection and try again.";render();}}
+async function sendQuiz(){if(busy)return;const q=sess.quiz;bad=q.map((_,i)=>i).filter(i=>ans[i]===undefined);
+  if(bad.length){err=`Please answer question ${bad.map(i=>i+1).join(", ")}.`;render();return;}
+  const answers=q.map((_,i)=>ans[i]),score=q.filter((x,i)=>answers[i]===x.a).length;result={answers,score,total:q.length};busy=true;err="";render();
+  try{await db.collection("eduatt").doc(`${SID}_${me.empId}`).update({quiz:result});}catch(e){}
+  busy=false;stage="done";render();scrollTo(0,0);}
+const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+(async()=>{document.getElementById("yy").textContent=new Date().getFullYear();render();
+  if(!/^[A-Za-z0-9]{6,40}$/.test(SID)||!/^[A-Z0-9]{6}$/.test(CODE)){stage="stop";err="Scan the QR code shown by the educator to check in.";render();return;}
+  const cfg=window.IPC_CONFIG?.firebase;if(!cfg?.apiKey){stage="stop";err="Check-in is not connected. Please tell the educator.";render();return;}
+  try{const V="10.12.2";await load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`);
+    db=firebase.initializeApp(cfg,"learn").firestore();const d=await db.collection("edusess").doc(SID).get();
+    if(!d.exists){stage="stop";err="This session was not found. Scan the QR code again.";render();return;}
+    sess=d.data();
+    if(done().includes(SID)&&me){stage="done";render();return;}
+    if(sess.state!=="Open"||Date.now()>sess.closesAtMs){stage="stop";err="Check-in for this session has closed. Ask the educator to add you by hand.";render();return;}
+    stage="form";render();
+  }catch(e){stage="stop";err="Could not load the session. Check the internet connection and scan again.";render();}})();
+</script></body></html>
